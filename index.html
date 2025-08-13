@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>数学敏敏老师6-简算｜在线阅读</title>
+  <meta name="description" content="无需下载，直接在线阅读本PDF内容。支持分页加载与缩放，适配抖音内置浏览器。" />
+  <!-- Open Graph / 分享卡片元信息 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="数学敏敏老师6-简算｜在线阅读" />
+  <meta property="og:description" content="点开即可在线阅读，适配手机端与抖音内。" />
+  <!-- 将下面替换为你的封面图（建议 1200×630px 的公网图片地址） -->
+  <meta property="og:image" content="https://dummyimage.com/1200x630/1f6feb/ffffff&text=%E6%95%B0%E5%AD%A6%E6%95%8F%E6%95%8F%E8%80%81%E5%B8%886-%E7%AE%80%E7%AE%97" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <style>
+    :root{--bg:#0b1020;--card:#111831;--text:#e7ecf3;--muted:#9fb0c7;--brand:#4f8cff;}
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{margin:0;background:linear-gradient(180deg,#0b1020,#0e1330 40%,#0b1020);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+    .wrap{max-width:980px;margin:0 auto;padding:14px}
+    .hero{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,rgba(13,16,40,.98),rgba(13,16,40,.8));backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+    .hero-inner{display:flex;gap:12px;align-items:center;padding:12px 6px}
+    .thumb{width:44px;height:44px;border-radius:12px;background:#2a3358;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+    .thumb img{width:100%;height:100%;object-fit:cover}
+    .title{font-weight:700;font-size:16px}
+    .desc{font-size:12px;color:var(--muted)}
+    .btns{margin-left:auto;display:flex;gap:8px}
+    button, .btn{appearance:none;border:0;border-radius:12px;padding:10px 14px;background:var(--brand);color:#fff;font-weight:600;cursor:pointer}
+    .btn.secondary{background:#273055;color:#cfe0ff}
+    .tip{color:#b9c6dc;font-size:12px;margin-top:8px}
+
+    .canvas-list{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+    .page-card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+    .page-head{display:flex;align-items:center;justify-content:space-between;color:#a9b6cc;font-size:12px;margin:4px 2px 8px}
+    canvas{width:100%;height:auto;border-radius:10px;background:#0c1124}
+
+    .more{display:grid;place-content:center;margin:18px auto}
+    .more button{background:#2c3b77}
+
+    .loading{display:none; place-items:center; gap:10px; color:#cfe0ff; font-size:14px;}
+    .loading.show{display:grid}
+    .spinner{width:18px;height:18px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    @media (min-width:800px){.canvas-list{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <div class="wrap hero-inner">
+      <div class="thumb"><img src="https://dummyimage.com/300x300/2e67d1/ffffff&text=%E6%95%B0%E5%AD%A6" alt="封面"></div>
+      <div>
+        <div class="title" id="docTitle">数学敏敏老师6-简算</div>
+        <div class="desc" id="docDesc">无需下载，手机端直接在线看；如遇卡顿，可点击“用系统浏览器打开”。</div>
+      </div>
+      <div class="btns">
+        <a class="btn secondary" id="openSys" href="#" target="_blank" rel="noopener">系统浏览器打开</a>
+        <button id="zoomIn" title="放大">＋</button>
+        <button id="zoomOut" title="缩小">－</button>
+      </div>
+    </div>
+    <div class="wrap"><div class="tip">提示：在抖音内也可直接阅读；如需保存图片，长按页面截图或保存单页。</div></div>
+  </div>
+
+  <main class="wrap">
+    <div class="loading" id="loading"><div class="spinner"></div><div>正在加载文档…</div></div>
+    <div id="list" class="canvas-list" aria-live="polite"></div>
+    <div class="more"><button id="loadMore">加载更多页面</button></div>
+  </main>
+
+  <!-- PDF.js（稳定旧版以兼容更多内置浏览器） -->
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@2.16.105/build/pdf.min.js"></script>
+  <script>
+    // 1) 把你的 PDF 放在同级目录，并命名为 book.pdf；
+    //    也支持链接参数 ?pdf=https://你的域名/xxx.pdf 动态指定。
+    const DEFAULT_PDF_URL = './book.pdf';
+    const params = new URLSearchParams(location.search);
+    const PDF_URL = params.get('pdf') || DEFAULT_PDF_URL;
+
+    // 2) 标题与描述也可通过链接参数覆盖：?title=...&desc=...
+    const TITLE = params.get('title') || '数学敏敏老师6-简算';
+    const DESC  = params.get('desc')  || '无需下载，手机端直接在线看。';
+
+    document.getElementById('docTitle').textContent = TITLE;
+    document.getElementById('docDesc').textContent  = DESC;
+
+    // PDF.js worker
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@2.16.105/build/pdf.worker.min.js';
+
+    const listEl = document.getElementById('list');
+    const loadingEl = document.getElementById('loading');
+    const loadMoreBtn = document.getElementById('loadMore');
+
+    // 缩放控制
+    let scale = 1.2; // 初始缩放
+    document.getElementById('zoomIn').onclick  = () => { scale = Math.min(3, scale + 0.2); rerenderVisible(); };
+    document.getElementById('zoomOut').onclick = () => { scale = Math.max(0.6, scale - 0.2); rerenderVisible(); };
+
+    // 在系统浏览器打开
+    document.getElementById('openSys').href = PDF_URL;
+
+    let pdfDoc = null;
+    let rendered = 0;     // 已渲染页数
+    const STEP = 6;       // 每次加载的页数
+
+    const pageNodes = new Map(); // pageNumber -> {canvas, ctx}
+
+    (async function init(){
+      try{
+        loadingEl.classList.add('show');
+        pdfDoc = await pdfjsLib.getDocument({ url: PDF_URL }).promise;
+        loadingEl.classList.remove('show');
+        await loadMore();
+      }catch(err){
+        console.error(err);
+        loadingEl.classList.remove('show');
+        listEl.innerHTML = '<div class="page-card" style="color:#ffb4c2">加载失败：请确认 PDF 路径是否正确（默认 ./book.pdf），或通过 ?pdf= 完整链接指定。</div>';
+      }
+    })();
+
+    async function loadMore(){
+      if(!pdfDoc) return;
+      const start = rendered + 1;
+      const end = Math.min(pdfDoc.numPages, rendered + STEP);
+      for(let i=start; i<=end; i++){
+        await renderPageCard(i);
+        rendered = i;
+      }
+      if(rendered >= pdfDoc.numPages){ loadMoreBtn.disabled = true; loadMoreBtn.textContent = '已全部加载'; }
+    }
+
+    async function renderPageCard(pageNumber){
+      const page = await pdfDoc.getPage(pageNumber);
+      const viewport = page.getViewport({ scale });
+      const card = document.createElement('div');
+      card.className = 'page-card';
+      const head = document.createElement('div');
+      head.className = 'page-head';
+      head.innerHTML = `<span>第 ${pageNumber} / ${pdfDoc.numPages} 页</span><span>缩放: ${Math.round(scale*100)}%</span>`;
+
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = viewport.width; canvas.height = viewport.height;
+
+      card.appendChild(head);
+      card.appendChild(canvas);
+      listEl.appendChild(card);
+
+      pageNodes.set(pageNumber, { canvas, ctx });
+      await page.render({ canvasContext: ctx, viewport }).promise;
+    }
+
+    async function rerenderVisible(){
+      if(!pdfDoc) return;
+      const visibles = [...pageNodes.keys()].filter(n=>n<=rendered);
+      for(const n of visibles){
+        const page = await pdfDoc.getPage(n);
+        const viewport = page.getViewport({ scale });
+        const { canvas, ctx } = pageNodes.get(n);
+        canvas.width = viewport.width; canvas.height = viewport.height;
+        await page.render({ canvasContext: ctx, viewport }).promise;
+      }
+      document.querySelectorAll('.page-head span:last-child').forEach(el=>{ el.textContent = `缩放: ${Math.round(scale*100)}%`; });
+    }
+
+    loadMoreBtn.addEventListener('click', loadMore);
+  </script>
+</body>
+</html>
